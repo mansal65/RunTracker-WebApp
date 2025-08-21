@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RunTracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .tab-nav {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .main-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .time-display {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .pace-display {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .pace-target {
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        .alert-danger {
+            background: rgba(244, 67, 54, 0.8);
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.8);
+        }
+
+        .alert-success {
+            background: rgba(76, 175, 80, 0.8);
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .history-date {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .history-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lap-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .status-good { background: #4CAF50; }
+        .status-fast { background: #FF9800; }
+        .status-slow { background: #f44336; }
+
+        .map-placeholder {
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            .time-display {
+                font-size: 2.5rem;
+            }
+
+            .pace-display {
+                font-size: 1.5rem;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🏃‍♂️ RunTracker</h1>
+    </div>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('run')">Run</button>
+        <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+        <button class="tab-btn" onclick="switchTab('history')">History</button>
+    </div>
+
+    <!-- Run Tab -->
+    <div id="run-tab" class="tab-content active">
+        <div id="alert-container"></div>
+
+        <div class="stat-card">
+            <div class="main-display">
+                <div class="time-display" id="time-display">00:00:00</div>
+                <div class="pace-display" id="pace-display">0:00 /km</div>
+                <div class="pace-target" id="pace-target">Target: 5:00 /km</div>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-item">
+                <div class="stat-value" id="distance-display">0.00</div>
+                <div class="stat-label">Distance (km)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="avg-pace-display">0:00</div>
+                <div class="stat-label">Avg Pace (/km)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="calories-display">0</div>
+                <div class="stat-label">Calories</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="laps-display">0</div>
+                <div class="stat-label">Laps</div>
+            </div>
+        </div>
+
+        <div class="map-placeholder">
+            <div>🗺️ GPS Route Map<br><small>Route will be displayed here</small></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" id="start-btn" onclick="startRun()">Start</button>
+            <button class="btn btn-secondary hidden" id="pause-btn" onclick="pauseRun()">Pause</button>
+            <button class="btn btn-secondary hidden" id="resume-btn" onclick="resumeRun()">Resume</button>
+            <button class="btn btn-secondary hidden" id="lap-btn" onclick="recordLap()">Lap</button>
+            <button class="btn btn-danger hidden" id="stop-btn" onclick="stopRun()">Stop</button>
+        </div>
+
+        <div id="laps-container" class="stat-card hidden">
+            <h3 style="margin-bottom: 15px;">Laps</h3>
+            <div id="laps-list"></div>
+        </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settings-tab" class="tab-content">
+        <div class="stat-card">
+            <h3 style="margin-bottom: 20px;">Pace Target</h3>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label>Target Pace (minutes per km)</label>
+                    <input type="number" id="target-pace-min" value="5" min="3" max="10">
+                </div>
+                <div class="form-group">
+                    <label>Target Pace (seconds per km)</label>
+                    <input type="number" id="target-pace-sec" value="0" min="0" max="59">
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3 style="margin-bottom: 20px;">Personal Info</h3>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="weight" value="70" min="40" max="200">
+                </div>
+                <div class="form-group">
+                    <label>Pace Tolerance (seconds)</label>
+                    <input type="number" id="pace-tolerance" value="15" min="5" max="60">
+                    <small style="opacity: 0.7;">How much deviation from target pace before alert</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3 style="margin-bottom: 20px;">Auto Lap</h3>
+            <div class="settings-form">
+                <div class="form-group">
+                    <label>Auto Lap Distance (km)</label>
+                    <select id="auto-lap-distance">
+                        <option value="0">Off</option>
+                        <option value="0.4">400m (Track)</option>
+                        <option value="1" selected>1 km</option>
+                        <option value="1.6094">1 mile</option>
+                        <option value="5">5 km</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%;" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <!-- History Tab -->
+    <div id="history-tab" class="tab-content">
+        <div class="stat-card">
+            <h3 style="margin-bottom: 20px;">Recent Runs</h3>
+            <div id="history-list">
+                <!-- History items will be populated here -->
+            </div>
+        </div>
+
+        <button class="btn btn-danger" style="width: 100%;" onclick="clearHistory()">Clear All History</button>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    let isRunning = false;
+    let isPaused = false;
+    let startTime = 0;
+    let elapsedTime = 0;
+    let distance = 0;
+    let lastPosition = null;
+    let watchId = null;
+    let timerInterval = null;
+    let positions = [];
+    let laps = [];
+    let currentLapDistance = 0;
+
+    // Settings
+    let targetPaceMinutes = 5;
+    let targetPaceSeconds = 0;
+    let weight = 70;
+    let paceTolerance = 15;
+    let autoLapDistance = 1;
+
+    // Audio context for alerts (optional)
+    let audioContext = null;
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', function() {
+        loadSettings();
+        loadHistory();
+        updateTargetPaceDisplay();
+
+        // Request location permission on load
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                () => console.log('GPS permission granted'),
+                () => console.log('GPS permission denied')
+            );
+        }
+    });
+
+    function switchTab(tab) {
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        // Add active class to selected tab
+        event.target.classList.add('active');
+        document.getElementById(tab + '-tab').classList.add('active');
+    }
+
+    function startRun() {
+        if (!navigator.geolocation) {
+            showAlert('GPS not supported by this browser', 'danger');
+            return;
+        }
+
+        isRunning = true;
+        isPaused = false;
+        startTime = Date.now();
+        elapsedTime = 0;
+        distance = 0;
+        positions = [];
+        laps = [];
+        currentLapDistance = 0;
+
+        // Update UI
+        document.getElementById('start-btn').classList.add('hidden');
+        document.getElementById('pause-btn').classList.remove('hidden');
+        document.getElementById('lap-btn').classList.remove('hidden');
+        document.getElementById('stop-btn').classList.remove('hidden');
+        document.getElementById('laps-container').classList.remove('hidden');
+
+        // Start GPS tracking
+        watchId = navigator.geolocation.watchPosition(
+            updatePosition,
+            handleGPSError,
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+
+        // Start timer
+        timerInterval = setInterval(updateTimer, 100);
+
+        showAlert('Run started! GPS tracking enabled', 'success');
+    }
+
+    function pauseRun() {
+        isPaused = true;
+        clearInterval(timerInterval);
+        navigator.geolocation.clearWatch(watchId);
+
+        document.getElementById('pause-btn').classList.add('hidden');
+        document.getElementById('resume-btn').classList.remove('hidden');
+
+        showAlert('Run paused', 'warning');
+    }
+
+    function resumeRun() {
+        isPaused = false;
+        startTime = Date.now() - elapsedTime;
+
+        // Resume GPS tracking
+        watchId = navigator.geolocation.watchPosition(
+            updatePosition,
+            handleGPSError,
+            { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+
+        // Resume timer
+        timerInterval = setInterval(updateTimer, 100);
+
+        document.getElementById('resume-btn').classList.add('hidden');
+        document.getElementById('pause-btn').classList.remove('hidden');
+
+        showAlert('Run resumed', 'success');
+    }
+
+    function stopRun() {
+        if (!isRunning) return;
+
+        // Save run to history
+        saveRunToHistory();
+
+        // Reset everything
+        isRunning = false;
+        isPaused = false;
+        clearInterval(timerInterval);
+        navigator.geolocation.clearWatch(watchId);
+
+        // Reset UI
+        document.getElementById('start-btn').classList.remove('hidden');
+        document.getElementById('pause-btn').classList.add('hidden');
+        document.getElementById('resume-btn').classList.add('hidden');
+        document.getElementById('lap-btn').classList.add('hidden');
+        document.getElementById('stop-btn').classList.add('hidden');
+
+        showAlert('Run completed and saved!', 'success');
+    }
+
+    function recordLap() {
+        if (!isRunning || distance === 0) return;
+
+        const lapTime = elapsedTime;
+        const lapDistance = currentLapDistance || distance;
+        const lapPace = calculatePace(lapDistance, lapTime);
+
+        laps.push({
+            number: laps.length + 1,
+            time: formatTime(lapTime),
+            distance: lapDistance.toFixed(2),
+            pace: lapPace
+        });
+
+        currentLapDistance = 0;
+        updateLapsDisplay();
+        showAlert(`Lap ${laps.length} recorded!`, 'success');
+    }
+
+    function updatePosition(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        if (accuracy > 50) {
+            console.log('Low GPS accuracy:', accuracy);
+            return;
+        }
+
+        const currentPosition = { lat, lon, timestamp: Date.now() };
+
+        if (lastPosition) {
+            const newDistance = calculateDistance(lastPosition, currentPosition);
+            distance += newDistance;
+            currentLapDistance += newDistance;
+
+            // Check auto lap
+            if (autoLapDistance > 0 && currentLapDistance >= autoLapDistance) {
+                recordLap();
+            }
+        }
+
+        lastPosition = currentPosition;
+        positions.push(currentPosition);
+
+        updateDisplay();
+        checkPaceAlert();
+    }
+
+    function handleGPSError(error) {
+        let message = 'GPS Error: ';
+        switch(error.code) {
+            case error.PERMISSION_DENIED:
+                message += 'Location access denied';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                message += 'Location unavailable';
+                break;
+            case error.TIMEOUT:
+                message += 'Location timeout';
+                break;
+            default:
+                message += 'Unknown error';
+                break;
+        }
+        showAlert(message, 'danger');
+    }
+
+    function updateTimer() {
+        if (!isPaused) {
+            elapsedTime = Date.now() - startTime;
+            updateDisplay();
+        }
+    }
+
+    function updateDisplay() {
+        // Time
+        document.getElementById('time-display').textContent = formatTime(elapsedTime);
+
+        // Distance
+        document.getElementById('distance-display').textContent = distance.toFixed(2);
+
+        // Current pace
+        const currentPace = calculatePace(distance, elapsedTime);
+        document.getElementById('pace-display').textContent = currentPace;
+
+        // Average pace
+        document.getElementById('avg-pace-display').textContent = currentPace;
+
+        // Calories
+        const calories = calculateCalories();
+        document.getElementById('calories-display').textContent = calories;
+
+        // Laps
+        document.getElementById('laps-display').textContent = laps.length;
+    }
+
+    function calculateDistance(pos1, pos2) {
+        const R = 6371; // Earth's radius in km
+        const dLat = (pos2.lat - pos1.lat) * Math.PI / 180;
+        const dLon = (pos2.lon - pos1.lon) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(pos1.lat * Math.PI / 180) * Math.cos(pos2.lat * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+    }
+
+    function calculatePace(distance, time) {
+        if (distance === 0) return '0:00';
+        const paceSeconds = (time / 1000) / distance;
+        const minutes = Math.floor(paceSeconds / 60);
+        const seconds = Math.floor(paceSeconds % 60);
+        return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function calculateCalories() {
+        // Simple calorie calculation: weight * distance * 1.036
+        return Math.round(weight * distance * 1.036);
+    }
+
+    function formatTime(ms) {
+        const totalSeconds = Math.floor(ms / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function checkPaceAlert() {
+        if (distance === 0) return;
+
+        const currentPaceSeconds = (elapsedTime / 1000) / distance;
+        const targetPaceSeconds = (targetPaceMinutes * 60) + targetPaceSeconds;
+        const difference = currentPaceSeconds - targetPaceSeconds;
+
+        if (Math.abs(difference) > paceTolerance) {
+            if (difference > 0) {
+                showAlert('🐌 Too slow! Speed up!', 'danger');
+            } else {
+                showAlert('🐎 Too fast! Slow down!', 'warning');
+            }
+        }
+    }
+
+    function showAlert(message, type) {
+        const alertContainer = document.getElementById('alert-container');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        alert.textContent = message;
+
+        alertContainer.innerHTML = '';
+        alertContainer.appendChild(alert);
+
+        setTimeout(() => {
+            alertContainer.innerHTML = '';
+        }, 3000);
+    }
+
+    function updateLapsDisplay() {
+        const lapsList = document.getElementById('laps-list');
+        lapsList.innerHTML = '';
+
+        laps.forEach(lap => {
+            const lapItem = document.createElement('div');
+            lapItem.className = 'lap-item';
+            lapItem.innerHTML = `
+                <span>Lap ${lap.number}</span>
+                <span>${lap.pace} /km</span>
+            `;
+            lapsList.appendChild(lapItem);
+        });
+    }
+
+    function saveSettings() {
+        targetPaceMinutes = parseInt(document.getElementById('target-pace-min').value);
+        targetPaceSeconds = parseInt(document.getElementById('target-pace-sec').value);
+        weight = parseInt(document.getElementById('weight').value);
+        paceTolerance = parseInt(document.getElementById('pace-tolerance').value);
+        autoLapDistance = parseFloat(document.getElementById('auto-lap-distance').value);
+
+        updateTargetPaceDisplay();
+
+        const settings = {
+            targetPaceMinutes,
+            targetPaceSeconds,
+            weight,
+            paceTolerance,
+            autoLapDistance
+        };
+
+        localStorage.setItem('runTrackerSettings', JSON.stringify(settings));
+
+        showAlert('Settings saved!', 'success');
+    }
+
+    function loadSettings() {
+        const settings = JSON.parse(localStorage.getItem('runTrackerSettings'));
+        if (settings) {
+            targetPaceMinutes = settings.targetPaceMinutes;
+            targetPaceSeconds = settings.targetPaceSeconds;
+            weight = settings.weight;
+            paceTolerance = settings.paceTolerance;
+            autoLapDistance = settings.autoLapDistance;
+
+            document.getElementById('target-pace-min').value = targetPaceMinutes;
+            document.getElementById('target-pace-sec').value = targetPaceSeconds;
+            document.getElementById('weight').value = weight;
+            document.getElementById('pace-tolerance').value = paceTolerance;
+            document.getElementById('auto-lap-distance').value = autoLapDistance;
+        }
+        updateTargetPaceDisplay();
+    }
+
+    function updateTargetPaceDisplay() {
+        document.getElementById('pace-target').textContent =
+            `Target: ${targetPaceMinutes}:${targetPaceSeconds.toString().padStart(2, '0')} /km`;
+    }
+
+    function saveRunToHistory() {
+        const run = {
+            date: new Date().toISOString(),
+            duration: elapsedTime,
+            distance: distance,
+            pace: calculatePace(distance, elapsedTime),
+            calories: calculateCalories(),
+            laps: laps.length,
+            positions: positions
+        };
+
+        let history = JSON.parse(localStorage.getItem('runTrackerHistory')) || [];
+        history.unshift(run);
+        localStorage.setItem('runTrackerHistory', JSON.stringify(history));
+
+        loadHistory();
+    }
+
+    function loadHistory() {
+        let history = JSON.parse(localStorage.getItem('runTrackerHistory')) || [];
+        displayHistory(history);
+    }
+
+    function displayHistory(runs) {
+        const historyList = document.getElementById('history-list');
+        historyList.innerHTML = '';
+
+        if (runs.length === 0) {
+            historyList.innerHTML = '<p style="text-align: center; opacity: 0.7;">No runs recorded yet</p>';
+            return;
+        }
+
+        runs.forEach(run => {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+
+            const date = new Date(run.date);
+            const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            historyItem.innerHTML = `
+                <div class="history-date">${dateStr}</div>
+                <div class="history-stats">
+                    <span>${run.distance} km</span>
+                    <span>${formatTime(run.duration)}</span>
+                    <span>${run.pace} /km</span>
+                </div>
+            `;
+
+            historyList.appendChild(historyItem);
+        });
+    }
+
+    function clearHistory() {
+        if (confirm('Are you sure you want to clear all history?')) {
+            displayHistory([]);
+            showAlert('History cleared', 'success');
+        }
+    }
+</script>
+</body>
+</html>
